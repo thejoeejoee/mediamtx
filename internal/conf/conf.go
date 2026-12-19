@@ -434,6 +434,7 @@ type Conf struct {
 	SRT           bool     `json:"srt"`
 	SRTAddress    string   `json:"srtAddress"`
 	SRTMinLatency Duration `json:"srtMinLatency"`
+	SRTLossMaxTTL uint     `json:"srtLossMaxTTL"`
 
 	// MoQ server
 	MoQ               bool       `json:"moq"`

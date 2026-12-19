@@ -105,3 +105,5 @@ require (
 	google.golang.org/protobuf v1.36.11 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
+
+replace github.com/datarhei/gosrt => github.com/thejoeejoee/gosrt v0.13.1-0.20261219224624-835e5d9ec176

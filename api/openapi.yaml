@@ -724,6 +724,9 @@ components:
           type: string
         srtMinLatency:
           type: string
+        srtLossMaxTTL:
+          type: integer
+          format: int64
         srtcpAddress:
           type: string
         srtpAddress:

@@ -429,6 +429,11 @@ srtAddress: :8890
 # Minimum latency of SRT connections, applied to both publishers and readers.
 # The latency of each connection is the greatest between this value and the one requested by the client.
 srtMinLatency: 120ms
+# Packet reorder tolerance (SRTO_LOSSMAXTTL), in packets: a gap in the sequence numbers is reported
+# as lost (NAK, retransmission) only if it is still open after this many newer packets arrived.
+# Packets sent over several paths (e.g. SRTLA bonding) routinely arrive out of order; without a
+# tolerance every reordered packet is retransmitted. 0 = report every gap at once.
+srtLossMaxTTL: 0
 
 ###############################################
 # MoQ server
