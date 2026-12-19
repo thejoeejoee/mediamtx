@@ -261,8 +261,10 @@ func (c *conn) runPublish(errGroupCtx context.Context, errGroup *errgroup.Group,
 		return fmt.Errorf("terminated")
 	})
 
-	sconn.SetReadDeadline(time.Now().Add(time.Duration(c.readTimeout)))
-	r := &mcmpegts.Reader{R: sconn}
+	// the read timeout applies to every read, not to the whole session: gosrt enforces read
+	// deadlines since datarhei/gosrt#152 (they were a no-op before), so a deadline set once ended
+	// every publisher after readTimeout
+	r := &mcmpegts.Reader{R: &deadlineRefresher{conn: sconn, timeout: time.Duration(c.readTimeout)}}
 	err = r.Initialize()
 	if err != nil {
 		return err
@@ -536,4 +538,23 @@ func (c *conn) apiItem() *defs.APISRTConn {
 	}
 
 	return item
+}
+
+// deadlineRefresher moves the read deadline forward before reads (at most once a second), so
+// that the connection times out only after readTimeout without data.
+type deadlineRefresher struct {
+	conn interface {
+		Read([]byte) (int, error)
+		SetReadDeadline(time.Time) error
+	}
+	timeout time.Duration
+	last    time.Time
+}
+
+func (d *deadlineRefresher) Read(p []byte) (int, error) {
+	if now := time.Now(); now.Sub(d.last) >= time.Second {
+		d.conn.SetReadDeadline(now.Add(d.timeout)) //nolint:errcheck
+		d.last = now
+	}
+	return d.conn.Read(p)
 }
