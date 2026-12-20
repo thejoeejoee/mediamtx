@@ -583,3 +583,77 @@ func doRegistrationJoin(t *testing.T, client *net.UDPConn, srtlaAddr *net.UDPAdd
 	require.Equal(t, srtlaReg3Len, n)
 	require.Equal(t, uint16(srtlaTypeReg3), binary.BigEndian.Uint16(buf[:2]))
 }
+
+// All links of a sender time out (a tunnel, no coverage) while its SRT connection is up: the
+// group stays, a link that comes back re-registers into it, and the data reaches the SRT server
+// from the same backend socket, so the SRT session continues.
+func TestServerGroupSurvivesAllLinksDown(t *testing.T) {
+	srtBackend := allocateUDPListener(t)
+	defer srtBackend.Close()
+
+	s := &Server{
+		Address:    "127.0.0.1:0",
+		SRTAddress: srtBackend.LocalAddr().String(),
+		Parent:     &testLogger{},
+	}
+	err := s.Initialize()
+	require.NoError(t, err)
+	defer s.Close()
+
+	srtlaAddr := s.ln.LocalAddr().(*net.UDPAddr)
+
+	send := func(c *net.UDPConn, seq uint32) *net.UDPAddr {
+		pkt := make([]byte, 64)
+		binary.BigEndian.PutUint32(pkt[:4], seq)
+		_, err2 := c.WriteToUDP(pkt, srtlaAddr)
+		require.NoError(t, err2)
+		buf := make([]byte, 256)
+		srtBackend.SetReadDeadline(time.Now().Add(2 * time.Second))
+		_, from, err2 := srtBackend.ReadFromUDP(buf)
+		require.NoError(t, err2)
+		require.Equal(t, seq, binary.BigEndian.Uint32(buf[:4]))
+		return from
+	}
+
+	link1, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	require.NoError(t, err)
+	defer link1.Close()
+	id := doRegistration(t, link1, srtlaAddr)
+	before := send(link1, 1)
+
+	// every link silent for longer than connTimeout
+	s.mu.Lock()
+	for _, g := range s.groups {
+		for _, c := range g.conns {
+			c.lastSeen = time.Now().Add(-connTimeout - time.Second)
+		}
+	}
+	s.mu.Unlock()
+	s.cleanup()
+
+	s.mu.Lock()
+	require.Len(t, s.groups, 1, "the group with a live SRT connection must stay")
+	for _, g := range s.groups {
+		require.Empty(t, g.conns)
+	}
+	s.mu.Unlock()
+
+	// the link is back (new source port, as after a modem reconnect) and joins the same group
+	link2, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	require.NoError(t, err)
+	defer link2.Close()
+	doRegistrationJoin(t, link2, srtlaAddr, id)
+	after := send(link2, 2)
+	require.Equal(t, before.String(), after.String(), "same backend socket: the SRT server sees the same peer")
+
+	// nothing at all for groupTimeout: the group goes
+	s.mu.Lock()
+	for _, g := range s.groups {
+		g.lastSeen = time.Now().Add(-groupTimeout - time.Second)
+	}
+	s.mu.Unlock()
+	s.cleanup()
+	s.mu.Lock()
+	require.Empty(t, s.groups)
+	s.mu.Unlock()
+}

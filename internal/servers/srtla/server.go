@@ -38,7 +38,11 @@ const (
 	maxGroups        = 200
 	srtMinPacketSize = 16
 
-	groupTimeout    = 10 * time.Second
+	// A group whose SRT connection is up outlives its links: when every uplink of the sender
+	// is down for a while (a tunnel, no coverage), the links re-register into the same group
+	// and the SRT session continues on the same backend socket. The SRT connection's own read
+	// timeout closes the group earlier (CloseGroupByAddr).
+	groupTimeout    = 60 * time.Second
 	connTimeout     = 10 * time.Second
 	cleanupInterval = 1 * time.Second
 	recvACKInterval = 10
@@ -618,11 +622,8 @@ func (s *Server) cleanup() {
 			}
 		}
 
-		if len(g.conns) == 0 {
-			if g.srtConn != nil {
-				delete(s.srtAddrIndex, g.srtAddrKey)
-				g.srtConn.Close()
-			}
+		// Without links, keep a group whose SRT connection is up (see groupTimeout).
+		if len(g.conns) == 0 && g.srtConn == nil {
 			delete(s.groups, id)
 			s.Log(logger.Debug, "group %s: removed, no connections remaining (path: %s)", g.shortID(), g.path)
 		}
