@@ -722,11 +722,14 @@ components:
           description: SRT server
         srtAddress:
           type: string
-        srtMinLatency:
-          type: string
         srtLossMaxTTL:
           type: integer
-          format: int64
+          format: uint64
+        srtLossMinTTL:
+          type: integer
+          format: uint64
+        srtMinLatency:
+          type: string
         srtcpAddress:
           type: string
         srtpAddress:

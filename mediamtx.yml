@@ -434,6 +434,11 @@ srtMinLatency: 120ms
 # Packets sent over several paths (e.g. SRTLA bonding) routinely arrive out of order; without a
 # tolerance every reordered packet is retransmitted. 0 = report every gap at once.
 srtLossMaxTTL: 0
+# Minimum reorder tolerance of SRT publishers, in packets.
+# The reorder tolerance adapts to the reordering on the link, between this value and srtLossMaxTTL.
+# Useful with senders that bond multiple links, where reordering comes in bursts.
+# It must not be greater than srtLossMaxTTL. Setting it equal to srtLossMaxTTL keeps the tolerance fixed.
+srtLossMinTTL: 0
 
 ###############################################
 # MoQ server
