@@ -55,6 +55,10 @@ type connEntry struct {
 	lastSeen time.Time
 	seqNums  []uint32
 	seqCount int
+
+	// what arrived over this link (data and control), guarded by Server.mu
+	bytesReceived   uint64
+	packetsReceived uint64
 }
 
 type group struct {
@@ -419,6 +423,8 @@ func (s *Server) handleData(data []byte, addr *net.UDPAddr) {
 	for _, c := range g.conns {
 		if c.addrPort == addrPort {
 			c.lastSeen = now
+			c.bytesReceived += uint64(len(data))
+			c.packetsReceived++
 			conn = c
 			break
 		}
@@ -685,12 +691,21 @@ func (s *Server) APISRTLAGroupsList() []defs.APISRTLAGroup {
 
 	items := make([]defs.APISRTLAGroup, 0, len(s.groups))
 	for _, g := range s.groups {
+		conns := make([]defs.APISRTLAConn, 0, len(g.conns))
+		for _, c := range g.conns {
+			conns = append(conns, defs.APISRTLAConn{
+				Addr:            c.addrPort.String(),
+				BytesReceived:   c.bytesReceived,
+				PacketsReceived: c.packetsReceived,
+			})
+		}
 		items = append(items, defs.APISRTLAGroup{
 			ID:             g.shortID(),
 			Path:           g.path,
 			ConnsActive:    len(g.conns),
 			BytesReceived:  g.bytesReceived.Load(),
 			BytesForwarded: g.bytesForwarded.Load(),
+			Conns:          conns,
 		})
 	}
 	return items

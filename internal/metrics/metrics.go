@@ -1040,6 +1040,17 @@ func (m *Metrics) onMetrics(ctx *gin.Context) {
 				metric(&out, "srtla_groups_conns_active", ta, int64(i.ConnsActive))
 				metric(&out, "srtla_groups_bytes_received", ta, int64(i.BytesReceived))
 				metric(&out, "srtla_groups_bytes_forwarded", ta, int64(i.BytesForwarded))
+
+				// per link: which uplink of the sender carries how much
+				for _, c := range i.Conns {
+					tc := formatLabels(map[string]string{
+						"id":   i.ID,
+						"path": i.Path,
+						"addr": c.Addr,
+					})
+					metric(&out, "srtla_conns_bytes_received", tc, int64(c.BytesReceived))
+					metric(&out, "srtla_conns_packets_received", tc, int64(c.PacketsReceived))
+				}
 			}
 			out.WriteString("\n")
 		} else {

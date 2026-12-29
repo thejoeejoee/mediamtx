@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bluenviron/mediamtx/internal/defs"
 	"github.com/bluenviron/mediamtx/internal/logger"
 	"github.com/stretchr/testify/require"
 )
@@ -656,4 +657,66 @@ func TestServerGroupSurvivesAllLinksDown(t *testing.T) {
 	s.mu.Lock()
 	require.Empty(t, s.groups)
 	s.mu.Unlock()
+}
+
+// Each link of a group counts what arrived over it, so the metrics show which uplink of the
+// sender carries how much.
+func TestServerPerLinkCounters(t *testing.T) {
+	srtBackend := allocateUDPListener(t)
+	defer srtBackend.Close()
+
+	s := &Server{
+		Address:    "127.0.0.1:0",
+		SRTAddress: srtBackend.LocalAddr().String(),
+		Parent:     &testLogger{},
+	}
+	err := s.Initialize()
+	require.NoError(t, err)
+	defer s.Close()
+
+	srtlaAddr := s.ln.LocalAddr().(*net.UDPAddr)
+
+	link1, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	require.NoError(t, err)
+	defer link1.Close()
+	link2, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	require.NoError(t, err)
+	defer link2.Close()
+
+	id := doRegistration(t, link1, srtlaAddr)
+	doRegistrationJoin(t, link1, srtlaAddr, id)
+	doRegistrationJoin(t, link2, srtlaAddr, id)
+
+	send := func(c *net.UDPConn, seq uint32, size int) {
+		pkt := make([]byte, size)
+		binary.BigEndian.PutUint32(pkt[:4], seq)
+		_, err2 := c.WriteToUDP(pkt, srtlaAddr)
+		require.NoError(t, err2)
+	}
+	send(link1, 1, 100)
+	send(link1, 2, 100)
+	send(link2, 3, 200)
+	send(link1, 4, 100)
+
+	buf := make([]byte, 512)
+	for range 4 {
+		srtBackend.SetReadDeadline(time.Now().Add(2 * time.Second))
+		_, _, err = srtBackend.ReadFromUDP(buf)
+		require.NoError(t, err)
+	}
+
+	items := s.APISRTLAGroupsList()
+	require.Len(t, items, 1)
+	got := map[string]defs.APISRTLAConn{}
+	for _, c := range items[0].Conns {
+		got[c.Addr] = c
+	}
+	require.Len(t, got, 2)
+	c1 := got[link1.LocalAddr().String()]
+	c2 := got[link2.LocalAddr().String()]
+	require.Equal(t, uint64(3), c1.PacketsReceived)
+	require.Equal(t, uint64(300), c1.BytesReceived)
+	require.Equal(t, uint64(1), c2.PacketsReceived)
+	require.Equal(t, uint64(200), c2.BytesReceived)
+	require.Equal(t, uint64(500), items[0].BytesReceived)
 }

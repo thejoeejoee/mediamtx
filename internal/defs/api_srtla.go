@@ -20,4 +20,13 @@ type APISRTLAGroup struct {
 	ConnsActive    int    `json:"connsActive"`
 	BytesReceived  uint64 `json:"bytesReceived"`
 	BytesForwarded uint64 `json:"bytesForwarded"`
+	// one entry per link (sender address) of the group
+	Conns []APISRTLAConn `json:"conns"`
+}
+
+// APISRTLAConn is one link of an SRTLA group: what arrived from one of the sender's addresses.
+type APISRTLAConn struct {
+	Addr            string `json:"addr"`
+	BytesReceived   uint64 `json:"bytesReceived"`
+	PacketsReceived uint64 `json:"packetsReceived"`
 }
