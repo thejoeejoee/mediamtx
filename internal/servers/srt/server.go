@@ -81,6 +81,7 @@ type Server struct {
 	MinLatency          conf.Duration
 	LossMaxTTL          uint
 	LossMinTTL          uint
+	LossMaxDelay        conf.Duration
 	RTSPAddress         string
 	ReadTimeout         conf.Duration
 	WriteTimeout        conf.Duration
@@ -123,6 +124,7 @@ func (s *Server) Initialize() error {
 	conf.ReceiverLatency = time.Duration(s.MinLatency)
 	conf.LossMaxTTL = uint32(s.LossMaxTTL)
 	conf.LossMinTTL = uint32(s.LossMinTTL)
+	conf.LossMaxDelay = time.Duration(s.LossMaxDelay)
 
 	if s.UDPReadBufferSize != 0 || s.UDPWriteBufferSize != 0 {
 		conf.ListenerControl = func(_, _ string, rawConn syscall.RawConn) error {
