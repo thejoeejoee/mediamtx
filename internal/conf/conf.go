@@ -438,6 +438,7 @@ type Conf struct {
 	SRTLossMaxTTL   uint     `json:"srtLossMaxTTL"`
 	SRTLossMinTTL   uint     `json:"srtLossMinTTL"`
 	SRTLossMaxDelay Duration `json:"srtLossMaxDelay"`
+	SRTPacketFilter string   `json:"srtPacketFilter"`
 
 	// MoQ server
 	MoQ               bool       `json:"moq"`

@@ -105,4 +105,4 @@ require (
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
 
-replace github.com/datarhei/gosrt => github.com/thejoeejoee/gosrt v0.0.0-20261229154043-8f3e74afdbf3
+replace github.com/datarhei/gosrt => github.com/thejoeejoee/gosrt v0.0.0-20261229164350-27089a53fa57

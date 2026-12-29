@@ -984,6 +984,7 @@ func (p *Core) createResources(initial bool) error {
 			LossMaxTTL:          p.conf.SRTLossMaxTTL,
 			LossMinTTL:          p.conf.SRTLossMinTTL,
 			LossMaxDelay:        p.conf.SRTLossMaxDelay,
+			PacketFilter:        p.conf.SRTPacketFilter,
 			RTSPAddress:         p.conf.RTSPAddress,
 			ReadTimeout:         p.conf.ReadTimeout,
 			WriteTimeout:        p.conf.WriteTimeout,
@@ -1353,6 +1354,7 @@ func (p *Core) closeResources(newConf *conf.Conf) error {
 		newConf.SRTLossMaxTTL != p.conf.SRTLossMaxTTL ||
 		newConf.SRTLossMinTTL != p.conf.SRTLossMinTTL ||
 		newConf.SRTLossMaxDelay != p.conf.SRTLossMaxDelay ||
+		newConf.SRTPacketFilter != p.conf.SRTPacketFilter ||
 		newConf.RTSPAddress != p.conf.RTSPAddress ||
 		newConf.ReadTimeout != p.conf.ReadTimeout ||
 		newConf.WriteTimeout != p.conf.WriteTimeout ||

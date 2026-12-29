@@ -225,8 +225,8 @@ github.com/stretchr/testify v1.10.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/sunfish-shogi/bufseekio v0.0.0-20210207115823-a4185644b365/go.mod h1:dEzdXgvImkQ3WLI+0KQpmEx8T/C/ma9KeS3AfmU899I=
-github.com/thejoeejoee/gosrt v0.0.0-20261229154043-8f3e74afdbf3 h1:udWSl/nLvBl/fcn7CoHbP4KTrWgn9DGMrkqb18PgVLg=
-github.com/thejoeejoee/gosrt v0.0.0-20261229154043-8f3e74afdbf3/go.mod h1:KcSQcBYo0njTRDAXDRsUv+3/oFes5CiNE/b5Nkb24EY=
+github.com/thejoeejoee/gosrt v0.0.0-20261229164350-27089a53fa57 h1:jxHs/Ik0RKYg3nrTjfuaDc9anwqxZCgozvaunfduw6k=
+github.com/thejoeejoee/gosrt v0.0.0-20261229164350-27089a53fa57/go.mod h1:KcSQcBYo0njTRDAXDRsUv+3/oFes5CiNE/b5Nkb24EY=
 github.com/twitchyliquid64/golang-asm v0.15.1 h1:SU5vSMR7hnwNxj24w34ZyCi/FmDZTkS4MhqMhdFk5YI=
 github.com/twitchyliquid64/golang-asm v0.15.1/go.mod h1:a1lVb/DtPvCB8fslRZhAngC2+aY1QWCk3Cedj/Gdt08=
 github.com/ugorji/go/codec v1.3.1 h1:waO7eEiFDwidsBN6agj1vJQ4AG7lh2yqXyOXqhgQuyY=
