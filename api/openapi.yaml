@@ -1873,7 +1873,7 @@ components:
         packetsReceived:
           type: integer
           format: uint64
-          description: The total number of received DATA packets, including retransmitted packets
+          description: The total number of received DATA packets, including retransmitted packets, and packet filter (FEC) control packets. Packets rebuilt by the packet filter are not included
         packetsReceivedACK:
           type: integer
           format: uint64
@@ -1889,6 +1889,14 @@ components:
           type: integer
           format: uint64
           description: The total number of dropped by the SRT receiver and, as a result, not delivered to the upstream application DATA packets
+        packetsReceivedFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of packet filter (FEC) control packets received
+        packetsReceivedFilterSupply:
+          type: integer
+          format: uint64
+          description: The total number of DATA packets rebuilt by the packet filter (FEC). They are not counted in packetsReceived and packetsReceivedRetrans
         packetsReceivedKM:
           type: integer
           format: uint64
@@ -1944,11 +1952,15 @@ components:
         packetsSent:
           type: integer
           format: uint64
-          description: The total number of sent DATA packets, including retransmitted packets
+          description: The total number of sent DATA packets, including retransmitted packets, and packet filter (FEC) control packets
         packetsSentACK:
           type: integer
           format: uint64
           description: The total number of sent ACK (Acknowledgement) control packets
+        packetsSentFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of control packets sent by the packet filter (FEC)
         packetsSentKM:
           type: integer
           format: uint64
@@ -2410,7 +2422,7 @@ components:
         packetsReceived:
           type: integer
           format: uint64
-          description: The total number of received DATA packets, including retransmitted packets
+          description: The total number of received DATA packets, including retransmitted packets, and packet filter (FEC) control packets. Packets rebuilt by the packet filter are not included
         packetsReceivedACK:
           type: integer
           format: uint64
@@ -2426,6 +2438,14 @@ components:
           type: integer
           format: uint64
           description: The total number of dropped by the SRT receiver and, as a result, not delivered to the upstream application DATA packets
+        packetsReceivedFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of packet filter (FEC) control packets received
+        packetsReceivedFilterSupply:
+          type: integer
+          format: uint64
+          description: The total number of DATA packets rebuilt by the packet filter (FEC). They are not counted in packetsReceived and packetsReceivedRetrans
         packetsReceivedKM:
           type: integer
           format: uint64
@@ -2481,11 +2501,15 @@ components:
         packetsSent:
           type: integer
           format: uint64
-          description: The total number of sent DATA packets, including retransmitted packets
+          description: The total number of sent DATA packets, including retransmitted packets, and packet filter (FEC) control packets
         packetsSentACK:
           type: integer
           format: uint64
           description: The total number of sent ACK (Acknowledgement) control packets
+        packetsSentFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of control packets sent by the packet filter (FEC)
         packetsSentKM:
           type: integer
           format: uint64
@@ -2737,7 +2761,7 @@ components:
         packetsReceived:
           type: integer
           format: uint64
-          description: The total number of received DATA packets, including retransmitted packets
+          description: The total number of received DATA packets, including retransmitted packets, and packet filter (FEC) control packets. Packets rebuilt by the packet filter are not included
         packetsReceivedACK:
           type: integer
           format: uint64
@@ -2753,6 +2777,14 @@ components:
           type: integer
           format: uint64
           description: The total number of dropped by the SRT receiver and, as a result, not delivered to the upstream application DATA packets
+        packetsReceivedFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of packet filter (FEC) control packets received
+        packetsReceivedFilterSupply:
+          type: integer
+          format: uint64
+          description: The total number of DATA packets rebuilt by the packet filter (FEC). They are not counted in packetsReceived and packetsReceivedRetrans
         packetsReceivedKM:
           type: integer
           format: uint64
@@ -2808,11 +2840,15 @@ components:
         packetsSent:
           type: integer
           format: uint64
-          description: The total number of sent DATA packets, including retransmitted packets
+          description: The total number of sent DATA packets, including retransmitted packets, and packet filter (FEC) control packets
         packetsSentACK:
           type: integer
           format: uint64
           description: The total number of sent ACK (Acknowledgement) control packets
+        packetsSentFilterExtra:
+          type: integer
+          format: uint64
+          description: The total number of control packets sent by the packet filter (FEC)
         packetsSentKM:
           type: integer
           format: uint64
