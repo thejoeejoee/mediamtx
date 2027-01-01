@@ -14,7 +14,7 @@ require (
 	github.com/bluenviron/gortmplib v1.0.7
 	github.com/bluenviron/gortsplib/v5 v5.7.2-0.20261213112841-216a7725aa2e
 	github.com/bluenviron/mediacommon/v2 v2.10.2-0.20261208093140-484d75db9bcc
-	github.com/datarhei/gosrt v0.16.0
+	github.com/datarhei/gosrt v0.17.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gin-contrib/pprof v1.5.8
 	github.com/gin-gonic/gin v1.12.0
@@ -104,5 +104,3 @@ require (
 	google.golang.org/protobuf v1.36.11 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
-
-replace github.com/datarhei/gosrt => github.com/thejoeejoee/gosrt v0.0.0-20261229164350-27089a53fa57

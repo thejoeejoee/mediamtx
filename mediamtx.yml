@@ -444,10 +444,10 @@ srtLossMinTTL: 0
 # in packets, the tolerance is short in time at a high bitrate and long at a low one.
 # Requires srtLossMaxTTL. 0 means no limit.
 srtLossMaxDelay: 0s
-# SRT packet filter (forward error correction), as libsrt's SRTO_PACKETFILTER.
-# "fec" uses FEC with the clients that ask for it, with their parameters (e.g. fec,cols:10,rows:1),
-# and none with the others. A complete configuration (e.g. fec,cols:10,rows:1) imposes it on every client.
-# Only row FEC is supported. Empty means no packet filter.
+# SRT packet filter (forward error correction), as libsrt's SRTO_PACKETFILTER, e.g. fec,cols:10,rows:5.
+# It's negotiated as in libsrt: a client that asks for FEC gets it, completed by or merged with this
+# value; a client that doesn't ask gets none. Empty accepts the client's FEC as it is. Row, column
+# (rows:-M) and 2D FEC are supported.
 srtPacketFilter: ""
 
 ###############################################
